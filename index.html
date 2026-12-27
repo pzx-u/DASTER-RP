@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>DASTER RP | Browser Preview</title>
+<style>
+:root{--gold:#d6ad62;--panel:rgba(8,12,18,.82);--line:rgba(214,173,98,.35)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101820;color:#fff;font-family:Tahoma,Arial,sans-serif}
+#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none}
+.top{position:absolute;top:14px;right:14px;left:14px;display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.brand,.stats,.help,.toast{background:var(--panel);border:1px solid var(--line);backdrop-filter:blur(10px);border-radius:14px;padding:11px 14px;box-shadow:0 8px 28px #0005}
+.brand strong{display:block;color:var(--gold);letter-spacing:2px;font-size:19px}.brand small{color:#c6cbd2}
+.stats{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#d9dee5}.stats b{color:var(--gold);font-size:14px}
+.help{position:absolute;bottom:16px;right:16px;max-width:330px;font-size:12px;line-height:1.8;color:#d6dbe2}
+.help b{color:var(--gold)}
+#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%);white-space:nowrap;opacity:0;transition:opacity .25s}
+#toast.show{opacity:1}
+#start{position:absolute;inset:0;display:grid;place-items:center;background:linear-gradient(135deg,#071019eF,#111b26d9);pointer-events:auto}
+.card{width:min(480px,calc(100% - 32px));padding:28px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,#111b27,#080d14);box-shadow:0 24px 80px #0009;text-align:center}
+.card h1{font-size:34px;letter-spacing:4px;color:var(--gold);margin:0 0 6px}.card p{color:#c4ccd5;line-height:1.8;font-size:14px}
+button{border:1px solid #f0ce8a;background:linear-gradient(135deg,#e3bf78,#a87935);color:#17130c;font-weight:bold;border-radius:12px;padding:13px 22px;font-size:15px;cursor:pointer}
+#mobile{position:fixed;bottom:18px;left:18px;display:none;gap:8px;pointer-events:auto}
+.pad{width:54px;height:54px;border-radius:50%;background:#0b111dcc;border:1px solid var(--line);color:white;font-size:20px;touch-action:none}
+#mobileRight{position:fixed;bottom:24px;right:20px;display:none;pointer-events:auto}
+#mobileRight button{width:76px;height:76px;border-radius:50%;background:#d6ad62dd}
+@media(max-width:700px){.help{display:none}.stats{max-width:58%;gap:8px}.brand strong{font-size:16px}#mobile,#mobileRight{display:flex}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+  <div class="top">
+    <div class="brand"><strong>DASTER RP</strong><small>TAIF • AL HADA • JEDDAH</small></div>
+    <div class="stats"><span>المدينة<br><b id="city">الطائف</b></span><span>السرعة<br><b id="speed">0 كم/س</b></span><span>المركبة<br><b>DASTER SEDAN</b></span></div>
+  </div>
+  <div id="toast" class="toast">أهلاً بك في داستر</div>
+  <div class="help"><b>التحكم</b><br>W / ↑ تسارع • S / ↓ فرامل وخلف<br>A / D أو ← / → توجيه<br>المسافة فرامل اليد • C تغيير الكاميرا<br><b>الهدف:</b> جرّب القيادة واستكشف النموذج الأولي للطائف.</div>
+</div>
+<div id="mobile">
+  <button class="pad" data-key="ArrowLeft">◀</button>
+  <button class="pad" data-key="ArrowDown">▼</button>
+  <button class="pad" data-key="ArrowUp">▲</button>
+  <button class="pad" data-key="ArrowRight">▶</button>
+</div>
+<div id="mobileRight"><button id="brake">فرامل</button></div>
+<div id="start"><div class="card">
+  <h1>DASTER RP</h1>
+  <p>نسخة متصفح تجريبية — عالم سعودي مفتوح قيد البناء.<br>ابدأ من الطائف، جرّب قيادة السيارة واستكشف الطرق والمباني الأولية.</p>
+  <button id="play">دخول العالم</button>
+  <p style="font-size:11px;color:#8e9aa8;margin-bottom:0">هذه تجربة أولية وليست النسخة النهائية؛ جدة والوظائف والاقتصاد والأنظمة المتقدمة لم تُنفّذ بعد.</p>
+</div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const host=document.getElementById('game');
+const scene=new THREE.Scene(); scene.background=new THREE.Color(0x9ab5c4); scene.fog=new THREE.Fog(0x9ab5c4,100,520);
+const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,1000);
+const renderer=new THREE.WebGLRenderer({antialias:true}); renderer.setPixelRatio(Math.min(devicePixelRatio,2)); renderer.setSize(innerWidth,innerHeight); renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; host.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdcecff,0x6b5c43,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b2,2.4);sun.position.set(-90,140,80);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);scene.add(sun);
+const mat=(c,r=.85)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
+const ground=new THREE.Mesh(new THREE.PlaneGeometry(900,900),mat(0x9b9b79));ground.rotation.x=-Math.PI/2;ground.position.y=-.3;ground.receiveShadow=true;scene.add(ground);
+// Distant Taif hills
+for(let i=0;i<18;i++){let g=new THREE.ConeGeometry(28+Math.random()*35,45+Math.random()*65,5);let m=new THREE.Mesh(g,mat(i%2?0x778879:0x687b76));m.position.set((Math.random()-.5)*650,15,(Math.random()-.5)*650-180);m.rotation.y=Math.random()*6.2;scene.add(m)}
+// Road network
+function road(x,z,w,l,rot=0){let o=new THREE.Mesh(new THREE.BoxGeometry(w,.18,l),mat(0x343a40));o.position.set(x,.02,z);o.rotation.y=rot;o.receiveShadow=true;scene.add(o);
+ let line=new THREE.Mesh(new THREE.BoxGeometry(.22,.03,l-3),mat(0xe5d5a7));line.position.set(x,.13,z);line.rotation.y=rot;scene.add(line);
+ for(let side of [-1,1]){let curb=new THREE.Mesh(new THREE.BoxGeometry(.35,.22,l),mat(0xbcb8a9));curb.position.set(x+Math.cos(rot)*side*(w/2+.2),.04,z-Math.sin(rot)*side*(w/2+.2));curb.rotation.y=rot;scene.add(curb)}
+}
+road(0,0,18,430,0);road(-85,-45,14,250,Math.PI/2);road(82,75,14,240,Math.PI/2);road(0,-150,14,190,0);
+for(let z=-205;z<210;z+=12){let dash=new THREE.Mesh(new THREE.BoxGeometry(.25,.04,5),mat(0xf1e6c8));dash.position.set(0,.14,z);scene.add(dash)}
+// Buildings with varied Saudi-inspired facades
+function building(x,z,w,h,d,color,kind='house'){
+ const group=new THREE.Group();const body=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(color));body.position.y=h/2;body.castShadow=true;body.receiveShadow=true;group.add(body);
+ const roof=new THREE.Mesh(new THREE.BoxGeometry(w+.5,.45,d+.5),mat(0xe0d6c3));roof.position.y=h+.18;group.add(roof);
+ const cols=Math.max(2,Math.floor(w/3));for(let i=0;i<cols;i++){for(let y=1.5;y<h-1;y+=2.4){let win=new THREE.Mesh(new THREE.BoxGeometry(.9,1.25,.08),mat(kind==='shop'?0x29414b:0x43535a,.35));win.position.set(-w/2+1.5+i*(w-2.5)/(cols-1||1),y,d/2+.05);group.add(win)}}
+ if(kind==='shop'){let sign=new THREE.Mesh(new THREE.BoxGeometry(w*.75,.8,.12),mat(0x9a6936));sign.position.set(0,h-1.3,d/2+.12);group.add(sign)}
+ group.position.set(x,0,z);scene.add(group);return group;
+}
+const palette=[0xc9b99d,0xd9cbb3,0xbcae97,0xe0d6c4,0xa99c87];
+for(let z=-190;z<190;z+=34){building(-35,z,18,9+Math.random()*5,19,palette[Math.floor(Math.random()*palette.length)]);building(35,z,20,10+Math.random()*8,20,palette[Math.floor(Math.random()*palette.length)]);}
+for(let x=-155;x<155;x+=35){if(Math.abs(x)<45)continue;building(x,-65,18,8+Math.random()*7,18,palette[Math.floor(Math.random()*palette.length)],'shop');building(x,105,20,9+Math.random()*6,20,palette[Math.floor(Math.random()*palette.length)]);}
+// Landmark: traditional Taif stone-style palace
+const palace=building(-88,32,30,17,25,0xc9bda7,'shop');palace.children.forEach((c,i)=>{if(i===0)c.material=mat(0xc6b79c)});
+const signText=()=>{};
+function tree(x,z){let trunk=new THREE.Mesh(new THREE.CylinderGeometry(.35,.5,3,7),mat(0x70513a));trunk.position.set(x,1.5,z);trunk.castShadow=true;scene.add(trunk);let crown=new THREE.Mesh(new THREE.SphereGeometry(2.3,8,7),mat(0x55704b));crown.position.set(x,4,z);crown.castShadow=true;scene.add(crown)}
+for(let z=-180;z<180;z+=18){tree(-13,z);tree(13,z)}
+// Player car
+const car=new THREE.Group();scene.add(car);
+const chassis=new THREE.Mesh(new THREE.BoxGeometry(2.35,.72,4.5),mat(0x17212b,.35));chassis.position.y=.95;chassis.castShadow=true;car.add(chassis);
+const cabin=new THREE.Mesh(new THREE.BoxGeometry(1.85,.9,2.25),mat(0x263c4a,.25));cabin.position.set(0,1.68,-.15);cabin.castShadow=true;car.add(cabin);
+const hood=new THREE.Mesh(new THREE.BoxGeometry(2.2,.18,1.05),mat(0x243342,.35));hood.position.set(0,1.28,1.55);car.add(hood);
+const roof=new THREE.Mesh(new THREE.BoxGeometry(1.9,.16,1.6),mat(0x18222d));roof.position.set(0,2.16,-.25);car.add(roof);
+for(let x of [-1.22,1.22])for(let z of [-1.45,1.45]){let wheel=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.28,16),mat(0x151719));wheel.rotation.z=Math.PI/2;wheel.position.set(x,.53,z);wheel.castShadow=true;car.add(wheel)}
+for(let x of [-.72,.72]){let lamp=new THREE.Mesh(new THREE.BoxGeometry(.38,.22,.08),mat(0xffe8b3));lamp.position.set(x,1.05,2.28);car.add(lamp)}
+car.position.set(0,0,145);
+let speed=0,steer=0,heading=0,camMode=0;const keys={};
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key===' ')e.preventDefault();if(e.key.toLowerCase()==='c')camMode=(camMode+1)%2});
+addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k.toLowerCase()]=true});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>keys[k.toLowerCase()]=false))});
+document.getElementById('brake').addEventListener('pointerdown',()=>keys[' ']=true);['pointerup','pointerleave','pointercancel'].forEach(ev=>document.getElementById('brake').addEventListener(ev,()=>keys[' ']=false));
+const toast=document.getElementById('toast');function say(t){toast.textContent=t;toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2200)}
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';say('أهلاً بك في الطائف — DASTER RP')};
+let last=performance.now();
+function animate(now){requestAnimationFrame(animate);let dt=Math.min((now-last)/1000,.04);last=now;
+ const forward=keys['w']||keys['arrowup'],back=keys['s']||keys['arrowdown'],left=keys['a']||keys['arrowleft'],right=keys['d']||keys['arrowright'];
+ if(forward)speed=Math.min(speed+13*dt,42);else if(back)speed=Math.max(speed-20*dt,-9);else speed*=Math.pow(.985,dt*60);
+ if(keys[' '])speed*=Math.pow(.90,dt*60);
+ const target=(left?1:0)-(right?1:0);steer+=(target-steer)*Math.min(1,dt*7);
+ heading+=steer*(speed/42)*1.65*dt;
+ car.rotation.y=heading;
+ car.position.x+=Math.sin(heading)*speed*dt;car.position.z+=Math.cos(heading)*speed*dt;
+ car.position.x=THREE.MathUtils.clamp(car.position.x,-230,230);car.position.z=THREE.MathUtils.clamp(car.position.z,-230,230);
+ const follow=new THREE.Vector3(Math.sin(heading)*-10,camMode?10:6,Math.cos(heading)*-13);const desired=car.position.clone().add(follow);camera.position.lerp(desired,Math.min(1,dt*4));camera.lookAt(car.position.x,car.position.y+1,car.position.z);
+ document.getElementById('speed').textContent=Math.round(Math.abs(speed)*3.6)+' كم/س';
+ document.getElementById('city').textContent=car.position.z < -165?'طريق الهدا': 'الطائف';
+ renderer.render(scene,camera);
+}
+camera.position.set(0,7,130);requestAnimationFrame(animate);
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script>
+</body></html>
